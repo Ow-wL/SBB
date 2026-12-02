@@ -50,11 +50,12 @@
                  sec:authorize="isAuthenticated()"
                  th:if="${question.author != null and question.author.username == #authentication.getPrincipal().getUsername()}">
                 <a class="btn btn-sm btn-outline-primary"
-                   th:href="@{|/question/modify/${question.id}|}"
-                >
+                   th:href="@{|/question/modify/${question.id}|}">
                     수정
                 </a>
-                <a class="btn btn-sm btn-outline-danger">
+                <a class="btn btn-sm btn-outline-danger"
+                   href="javascript: void(0);"
+                   th:data-url="@{|/question/delete/${question.id}|}">
                     삭제
                 </a>
             </div>
@@ -124,7 +125,8 @@
                 <div class="d-flex justify-content-end"
                      sec:authorize="isAuthenticated()"
                      th:if="${answer.author != null and answer.author.username == #authentication.getPrincipal().getUsername()}">
-                    <a class="btn btn-sm btn-outline-primary">
+                    <a class="btn btn-sm btn-outline-primary"
+                        th:href="@{|/answer/modify/${answer.id}|}">
                         수정
                     </a>
                     <a class="btn btn-sm btn-outline-danger">

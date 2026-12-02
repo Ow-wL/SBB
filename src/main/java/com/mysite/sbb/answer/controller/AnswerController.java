@@ -10,13 +10,13 @@ import com.mysite.sbb.question.service.QuestionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.security.Principal;
 import java.time.LocalDateTime;
@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 @Controller
 @RequiredArgsConstructor
 @Slf4j
+@RequestMapping("/answer")
 public class AnswerController {
 
     // final 필수 RequiredArgsConstructor 필수 -> 미작성 시 NullPointException 발생
@@ -64,5 +65,37 @@ public class AnswerController {
         Member author = memberService.getMember(principal.getName());
         answerService.createAnswer(question, answerDto, author);
         return "redirect:/question/" + question.getId();
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/modify/{id}")
+    public String modify(@PathVariable("id") Long id,
+                         AnswerDto answerDto, Principal principal) {
+        Answer answer = answerService.getAnswer(id);
+        if(!answer.getAuthor().getUsername().equals(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "수정 권한이 없습니다.");
+        }
+        answerDto.setContent(answer.getContent());
+
+        return "answer/modifyForm";
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @PostMapping("/modify/{id}")
+    public String modify(@PathVariable("id") Long id,
+                         @Valid AnswerDto answerDto,
+                         BindingResult bindingResult,
+                         Principal principal) {
+        if(bindingResult.hasErrors()) {
+            return "answer/modifyForm";
+        }
+
+        Answer answer = answerService.getAnswer(id);
+        if(!answer.getAuthor().getUsername().equals(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "수정 권한이 없습니다.");
+        }
+
+        answerService.modify(answer, answerDto);
+        return "redirect:/question/" + answer.getQuestion().getId();
     }
 }
