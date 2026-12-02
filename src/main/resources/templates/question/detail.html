@@ -32,7 +32,7 @@
                 질문 내용
             </div>
 
-            <!-- 작성자 추가 -->
+            <!-- 작성자 / 작성일시 추가 -->
             <div class="d-flex justify-content-end">
                 <div class="badge bg-warning text-dark p-2">
                     <div class="mb-2">
@@ -41,6 +41,15 @@
                         </span>
                     </div>
                     <div th:text="${'작성일시 : ' + #temporals.format(question.created, 'yyyy-MM-dd HH:mm')}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 수정일자 추가 -->
+            <div class="d-flex justify-content-end">
+                <div class="badge bg-primary-subtle text-dark p-2">
+                    <div class="mb-2">
+                        <div th:text="${'수정일시 : ' + #temporals.format(question.updated, 'yyyy-MM-dd HH:mm')}"/>
                     </div>
                 </div>
             </div>
