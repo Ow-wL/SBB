@@ -47,7 +47,7 @@ public class AnswerController {
 //    }
 
     @PreAuthorize("isAuthenticated()")
-    @PostMapping("/answer/create/{id}")
+    @PostMapping("/create/{id}")
     public String createAnswer(@PathVariable("id") Long id,
                                @Valid AnswerDto answerDto,
                                BindingResult bindingResult,
@@ -96,6 +96,19 @@ public class AnswerController {
         }
 
         answerService.modify(answer, answerDto);
+        return "redirect:/question/" + answer.getQuestion().getId();
+    }
+
+    @PreAuthorize("isAuthenticated()") // 로그인한 사용자만 접근 가능
+    @GetMapping("/delete/{id}")
+    public String delete(@PathVariable Long id,
+                         AnswerDto answerDto,
+                         Principal principal) {
+        Answer answer = answerService.getAnswer(id);
+        if(!answer.getAuthor().getUsername().equals(principal.getName())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "삭제 권한이 없습니다.");
+        }
+        answerService.delete(id);
         return "redirect:/question/" + answer.getQuestion().getId();
     }
 }

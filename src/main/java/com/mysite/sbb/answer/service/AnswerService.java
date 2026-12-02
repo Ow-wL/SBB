@@ -47,4 +47,8 @@ public class AnswerService {
         answer.setContent(answerDto.getContent());
         answerRepository.save(answer);
     }
+
+    public void delete(Long id) {
+        answerRepository.deleteById(id);
+    }
 }
