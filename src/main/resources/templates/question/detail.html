@@ -53,9 +53,9 @@
                    th:href="@{|/question/modify/${question.id}|}">
                     수정
                 </a>
-                <a class="btn btn-sm btn-outline-danger"
-                   href="javascript: void(0);"
-                   th:data-url="@{|/question/delete/${question.id}|}">
+                <a class="delete btn btn-sm btn-outline-danger"
+                   href="javascript:void(0);"
+                   th:data-uri="@{|/question/delete/${question.id}|}">
                     삭제
                 </a>
             </div>
@@ -129,7 +129,9 @@
                         th:href="@{|/answer/modify/${answer.id}|}">
                         수정
                     </a>
-                    <a class="btn btn-sm btn-outline-danger">
+                    <a class="delete btn btn-sm btn-outline-danger"
+                       href="javascript:void(0);"
+                       th:data-uri="@{|/answer/delete/${answer.id}|}">
                         삭제
                     </a>
                 </div>
@@ -189,4 +191,17 @@
     </div>
 
 </div>
+<th:block layout:fragment="script">
+    <script type="text/javascript">
+        $(function () {
+            // 삭제 버튼 클릭 이벤트
+            $('.delete').click(function () {
+                if (confirm('정말 삭제하시겠습니까?')) {
+                    const uri = $(this).data('uri');
+                    window.location.href = uri;
+                }
+            });
+        });
+    </script>
+</th:block>
 </html>
